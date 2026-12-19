@@ -3,6 +3,15 @@ import SwiftUI
 struct SettingsView: View {
     @ObservedObject var settings: SettingsManager
 
+    private static var versionLabel: String {
+        let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.5.2"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
+        if let build, !build.isEmpty {
+            return "Stow v\(short) (\(build))"
+        }
+        return "Stow v\(short)"
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             guideBanner
@@ -50,6 +59,15 @@ struct SettingsView: View {
                         }
                     }
                     .pickerStyle(.menu)
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        Button("重置菜单栏图标位置") {
+                            settings.resetStatusItemPositions()
+                        }
+                        Text("若分隔符错位或展开后出现空白，点击后将清除已保存位置并按默认顺序重新展开显示。")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
 
                 Section("全局快捷键") {
@@ -68,7 +86,7 @@ struct SettingsView: View {
             .formStyle(.grouped)
 
             HStack {
-                Text("Stow v1.5.1")
+                Text(Self.versionLabel)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()

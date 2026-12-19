@@ -56,6 +56,7 @@ final class SettingsManager: ObservableObject {
         static let globalHotkeyEnabled = "Stow.globalHotkeyEnabled"
         static let globalHotkeyPreset = "Stow.globalHotkeyPreset"
         static let toggleIconStyle = "Stow.toggleIconStyle"
+        static let layoutGeneration = "Stow.layoutGeneration"
     }
 
     private let defaults: UserDefaults
@@ -116,6 +117,7 @@ final class SettingsManager: ObservableObject {
     var onExpandOnHoverChanged: ((Bool) -> Void)?
     var onGlobalHotkeyChanged: ((Bool, HotKeyPreset) -> Void)?
     var onToggleIconStyleChanged: ((ToggleIconStyle) -> Void)?
+    var onResetStatusItemPositions: (() -> Void)?
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -157,6 +159,15 @@ final class SettingsManager: ObservableObject {
 
     func refreshLaunchAtLoginStatus() {
         launchAtLogin = SMAppService.mainApp.status == .enabled
+    }
+
+    func resetStatusItemPositions() {
+        onResetStatusItemPositions?()
+    }
+
+    var layoutGeneration: Int {
+        get { defaults.integer(forKey: Keys.layoutGeneration) }
+        set { defaults.set(newValue, forKey: Keys.layoutGeneration) }
     }
 
     func setLaunchAtLogin(_ enabled: Bool) {
